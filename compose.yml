@@ -1,0 +1,34 @@
+services:
+  docs-mcp-server:
+    image: ghcr.io/arabold/docs-mcp-server:3.2.1@sha256:f7423b05d1ce2cced618b1cd3d8734aff88f675d6a05ba198d4667970afd5757
+    # Read the API key from the secret file, then start the normal entrypoint.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        OPENAI_API_KEY="$$(cat /run/secrets/openai_api_key)"
+        export OPENAI_API_KEY
+        exec node --enable-source-maps dist/index.js "$$@"
+      - docs-mcp-server
+    command:
+      - --protocol=http
+      - --embedding-model=qwen3-embedding-0.6b
+    environment:
+      OPENAI_API_BASE: http://host.docker.internal:8080/v1
+    secrets:
+      - openai_api_key
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 6280:6280
+    volumes:
+      - docs-mcp-data:/data
+      - docs-mcp-config:/config
+
+secrets:
+  openai_api_key:
+    file: ./secrets/openai_api_key
+
+volumes:
+  docs-mcp-data:
+  docs-mcp-config:
