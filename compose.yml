@@ -25,6 +25,95 @@ services:
       - docs-mcp-data:/data
       - docs-mcp-config:/config
 
+  # Interactive Pi coding agent, backed by the host's LocalAI server and the
+  # docs-mcp server above. Start a session with:
+  #
+  #   docker compose run --rm pi
+  #
+  # Extra arguments go to `pi` (e.g. `docker compose run --rm pi --continue`).
+  # The profile keeps `docker compose up` from starting it detached.
+  pi:
+    profiles: [pi]
+    build:
+      dockerfile_inline: |
+        FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+        RUN apt-get update \
+          && apt-get install -y --no-install-recommends bash ca-certificates git ripgrep \
+          && rm -rf /var/lib/apt/lists/*
+        RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.9.0
+        # Pre-create mount points owned by `node`, so the named volumes
+        # inherit that ownership when Docker first populates them.
+        RUN mkdir -p /workspace /home/node/.pi/agent \
+          && chown -R node:node /workspace /home/node/.pi
+        USER node
+        WORKDIR /workspace
+        ENTRYPOINT ["pi"]
+    image: ai-tools/pi:1.9.0
+    command:
+      - --provider=localai
+      - --model=${PI_LOCALAI_MODEL:-inkling-2-mini-ud-iq4_xs-strata}
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    environment:
+      # Pi is updated by rebuilding the image, not by `pi update`.
+      PI_SKIP_VERSION_CHECK: "1"
+    configs:
+      - source: pi_models
+        target: /home/node/.pi/agent/models.json
+      - source: pi_mcp
+        target: /home/node/.pi/agent/mcp.json
+    secrets:
+      - openai_api_key
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      - docs-mcp-server
+    volumes:
+      - pi-workspace:/workspace
+      # Settings, credentials, sessions and trust decisions.
+      - pi-agent-home:/home/node/.pi/agent
+
+configs:
+  # LocalAI as an OpenAI-compatible provider. The API key is read from the
+  # secret file at request time, so it never sits in the environment.
+  pi_models:
+    content: |
+      {
+        "$$schema": "https://pi.dev/schemas/models.schema.json",
+        "providers": {
+          "localai": {
+            "name": "LocalAI",
+            "baseUrl": "http://host.docker.internal:8080/v1",
+            "api": "openai-completions",
+            "apiKey": "!cat /run/secrets/openai_api_key",
+            "authHeader": true,
+            "models": [
+              {
+                "id": "${PI_LOCALAI_MODEL:-inkling-2-mini-ud-iq4_xs-strata}",
+                "contextWindow": ${PI_LOCALAI_CONTEXT_WINDOW:-32768},
+                "maxTokens": ${PI_LOCALAI_MAX_TOKENS:-8192},
+                "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+              }
+            ]
+          }
+        }
+      }
+  # docs-mcp over streamable HTTP on the compose network. Its few tools are
+  # declared directly, which small local models handle better than codemode.
+  pi_mcp:
+    content: |
+      {
+        "$$schema": "https://pi.dev/schemas/mcp.schema.json",
+        "mcpServers": {
+          "docs": {
+            "url": "http://docs-mcp-server:6280/mcp",
+            "description": "Search indexed library and framework documentation",
+            "exposure": "direct"
+          }
+        }
+      }
+
 secrets:
   openai_api_key:
     file: ./secrets/openai_api_key
@@ -32,3 +121,5 @@ secrets:
 volumes:
   docs-mcp-data:
   docs-mcp-config:
+  pi-workspace:
+  pi-agent-home:
