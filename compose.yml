@@ -50,8 +50,10 @@ services:
         ENTRYPOINT ["pi"]
     image: ai-tools/pi:1.9.0
     command:
-      - --provider=localai
-      - --model=${PI_LOCALAI_MODEL:-inkling-2-mini-ud-iq4_xs-strata}
+      - --provider
+      - localai
+      - --model
+      - ${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}
     stdin_open: true
     tty: true
     working_dir: /workspace
@@ -90,7 +92,7 @@ configs:
             "authHeader": true,
             "models": [
               {
-                "id": "${PI_LOCALAI_MODEL:-inkling-2-mini-ud-iq4_xs-strata}",
+                "id": "${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}",
                 "contextWindow": ${PI_LOCALAI_CONTEXT_WINDOW:-32768},
                 "maxTokens": ${PI_LOCALAI_MAX_TOKENS:-8192},
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
