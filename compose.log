@@ -1,0 +1,104 @@
+llm-gw-1  | {"level":"info","ts":1797164987.2108467,"msg":"maxprocs: Leaving GOMAXPROCS=8: CPU quota undefined"}
+llm-gw-1  | {"level":"info","ts":1797164987.210877,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":7487734579,"previous":9223372036854775807}
+llm-gw-1  | {"level":"info","ts":1797164987.2108805,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+llm-gw-1  | {"level":"info","ts":1797164987.2108822,"msg":"adapted config to JSON","adapter":"caddyfile"}
+llm-gw-1  | {"level":"warn","ts":1797164987.210887,"logger":"admin","msg":"admin endpoint disabled"}
+llm-gw-1  | {"level":"info","ts":1797164987.2110121,"logger":"http.auto_https","msg":"automatic HTTPS is completely disabled for server","server_name":"srv0"}
+llm-gw-1  | {"level":"info","ts":1797164987.2112465,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x12b7aa594d80"}
+llm-gw-1  | {"level":"warn","ts":1797164987.2220953,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":8080"}
+llm-gw-1  | {"level":"warn","ts":1797164987.2221124,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":8080"}
+llm-gw-1  | {"level":"info","ts":1797164987.222115,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+llm-gw-1  | {"level":"info","ts":1797164987.2222192,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+llm-gw-1  | {"level":"info","ts":1797164987.222229,"msg":"serving initial configuration"}
+llm-gw-1  | {"level":"info","ts":1797164987.2229092,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+llm-gw-1  | {"level":"info","ts":1797164987.2230172,"logger":"tls","msg":"finished cleaning storage units"}
+llm-key-1  | Generated a new LocalAI API key.
+local-ai-1  | Handing /configuration over to uid 10001 (first start with the unprivileged user)
+local-ai-1  | CPU info:
+local-ai-1  | CPU: no AVX    found
+local-ai-1  | CPU: no AVX2   found
+local-ai-1  | CPU: no AVX512 found
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Addon host operation policy resolved [36msource[0m="policy:/etc/localai/addons/host-policy.json" [36maddons[0m=12 [36mprefixes[0m=13 [36mdenyRules[0m=0 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Addon manifests and libraries cannot grant host operations; file and flag policy changes require restart
+local-ai-1  | WARN:  failed to determine nodes: open /sys/devices/system/node: no such file or directory
+local-ai-1  | WARN:  failed to determine nodes: open /sys/devices/system/node: no such file or directory
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Using forced capability run file [36mcapabilityRunFile[0m="/run/localai/capability" [36mcapability[0m="default\n" [36menv[0m="" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Starting LocalAI [36mthreads[0m=8 [36mmodelsPath[0m="//models" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m LocalAI version [36mversion[0m="v5.2.0 (238b1cbdb5d3c60cb33e62f3afef347c520a6921)" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Addon host grants [36mfloorSource[0m="policy" [36mfloorAddons[0m=12 [36mfloorPrefixes[0m=13 [36mfloorDenyRules[0m=0 [36muiGrants[0m="enabled" [36mrevision[0m=0 [36muiGrantAddons[0m=0 [36muiGrantOperations[0m=0 [36muiDenyRules[0m=0 [36mblanket[0m="off" [36mblanketSetByDeployment[0m=false 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m LocalAI Assistant in-memory MCP server initialised [36mtools[0m=107 [36mread_only[0m=false 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Generated new HMAC secret for API key hashing [36mpath[0m="/data/.hmac_secret" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m Auth enabled [36mdatabase[0m="/data/database.db" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m stats: using auth DB for usage records
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m stats: fallback user wired [36mlocal_user_id[0m="c1094d77-f281-4f4d-b5f3-020b1c13a73e" 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m studio: connector loops.wait migration finished [36mchanged[0m=0 [36mskipped[0m=0 
+local-ai-1  | [90mDec 13 12:27:57[0m [34mINFO [0m File text index: read the workspace history [36mrevision[0m=44 
+local-ai-1  | [90mDec 13 12:27:59[0m [34mINFO [0m installing model [36mmodel[0m="granite-embedding-107m-multilingual" [36mlicense[0m="apache-2.0" 
+local-ai-1  | [90mDec 13 12:28:00[0m [34mINFO [0m Downloading [36murl[0m="https://huggingface.co/bartowski/granite-embedding-107m-multilingual-GGUF/resolve/main/granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:28:02[0m [34mINFO [0m Downloading [36mfileName[0m="/models/granite-embedding-107m-multilingual-f16.gguf.partial" [36mcurrent[0m="74.0 MiB" [36mtotal[0m="210.7 MiB" [36mpercentage[0m=35.13638477417804 [36meta[0m=9.230564018s 
+local-ai-1  | [90mDec 13 12:28:04[0m [34mINFO [0m File downloaded and verified [36mfile[0m="/models/granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:28:05[0m [31mERROR[0m [startup] failed installing model [36merror[0m=backend "cpu-llama-cpp": strict integrity: gallery "Official backend library" has no verification policy for OCI backend "cpu-llama-cpp" (set verification: in the gallery YAML or disable --require-backend-integrity) [36mmodel[0m="granite-embedding-107m-multilingual" 
+local-ai-1  | [90mDec 13 12:28:06[0m [34mINFO [0m installing model [36mmodel[0m="gemma-4-e4b-it-artemis-q4-0" [36mlicense[0m="apache-2.0" 
+local-ai-1  | [90mDec 13 12:28:11[0m [34mINFO [0m Resolved model to variant [36mmodel[0m="gemma-4-e4b-it-artemis-q4-0" [36mvariant[0m="gemma-4-e4b-it-artemis-q4-0" [36mavailable_memory[0m=8319705088 [36mpinned[0m=false 
+local-ai-1  | [90mDec 13 12:28:12[0m [34mINFO [0m Downloading [36murl[0m="https://huggingface.co/turintech/gemma-4-E4B-it-Artemis-GGUF/resolve/main/gemma-4-E4B-it-Artemis-Q4_0.gguf" 
+local-ai-1  | [90mDec 13 12:28:12[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="14.1 KiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=0.0002782330020991565 [36meta[0m=1526h29m55.391879725s 
+local-ai-1  | [90mDec 13 12:28:17[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="290.6 MiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=5.853928781067445 [36meta[0m=5m26.319489535s 
+local-ai-1  | [90mDec 13 12:28:22[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="588.8 MiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=11.858481922293107 [36meta[0m=3m7.978418201s 
+local-ai-1  | [90mDec 13 12:28:27[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="867.4 MiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=17.46968705129478 [36meta[0m=2m23.098505311s 
+local-ai-1  | [90mDec 13 12:28:32[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="1.1 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=23.545414019250998 [36meta[0m=1m54.592589677s 
+local-ai-1  | [90mDec 13 12:28:37[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="1.4 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=29.49177785424717 [36meta[0m=1m36.328347281s 
+local-ai-1  | [90mDec 13 12:28:42[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="1.7 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=34.67476564333389 [36meta[0m=1m25.328051164s 
+local-ai-1  | [90mDec 13 12:28:47[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="2.0 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=40.31675112175095 [36meta[0m=1m14.453443322s 
+local-ai-1  | [90mDec 13 12:28:52[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="2.2 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=46.005961374779176 [36meta[0m=1m4.895918242s 
+local-ai-1  | [90mDec 13 12:28:57[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="2.5 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=51.86982805858933 [36meta[0m=55.947895783s 
+local-ai-1  | [90mDec 13 12:29:02[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="2.8 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=57.57547167280167 [36meta[0m=48.114379256s 
+local-ai-1  | [90mDec 13 12:29:07[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="3.0 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=62.70669840407102 [36meta[0m=41.8088436s 
+local-ai-1  | [90mDec 13 12:29:12[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="3.3 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=68.29278484588505 [36meta[0m=34.960588692s 
+local-ai-1  | [90mDec 13 12:29:17[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="3.6 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=73.47940324430506 [36meta[0m=28.982642993s 
+local-ai-1  | [90mDec 13 12:29:22[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf.partial" [36mcurrent[0m="3.8 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=79.25574018828232 [36meta[0m=22.326581475s 
+local-ai-1  | [90mDec 13 12:29:24[0m [34mINFO [0m File downloaded and verified [36mfile[0m="/models/llama-cpp/models/gemma-4-E4B-it-Artemis-GGUF/gemma-4-E4B-it-Artemis-Q4_0.gguf" 
+local-ai-1  | [90mDec 13 12:29:24[0m [34mINFO [0m Downloading [36murl[0m="https://huggingface.co/turintech/gemma-4-E4B-it-Artemis-GGUF/resolve/main/mmproj-F16.gguf" 
+local-ai-1  | [90mDec 13 12:29:27[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/mmproj/gemma-4-E4B-it-Artemis-GGUF/mmproj-F16.gguf.partial" [36mcurrent[0m="4.1 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=83.69829715501909 [36meta[0m=17.587829623s 
+local-ai-1  | [90mDec 13 12:29:32[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/mmproj/gemma-4-E4B-it-Artemis-GGUF/mmproj-F16.gguf.partial" [36mcurrent[0m="4.3 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=88.81084946727982 [36meta[0m=12.007125525s 
+local-ai-1  | [90mDec 13 12:29:37[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/mmproj/gemma-4-E4B-it-Artemis-GGUF/mmproj-F16.gguf.partial" [36mcurrent[0m="4.6 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=94.47968121300022 [36meta[0m=5.860712475s 
+local-ai-1  | [90mDec 13 12:29:42[0m [34mINFO [0m Downloading [36mfileName[0m="/models/llama-cpp/mmproj/gemma-4-E4B-it-Artemis-GGUF/mmproj-F16.gguf.partial" [36mcurrent[0m="4.8 GiB" [36mtotal[0m="4.8 GiB" [36mpercentage[0m=99.20622554357843 [36meta[0m=842.620638ms 
+local-ai-1  | [90mDec 13 12:29:43[0m [34mINFO [0m File downloaded and verified [36mfile[0m="/models/llama-cpp/mmproj/gemma-4-E4B-it-Artemis-GGUF/mmproj-F16.gguf" 
+local-ai-1  | [90mDec 13 12:29:44[0m [31mERROR[0m [startup] failed installing model [36merror[0m=backend "cpu-llama-cpp": strict integrity: gallery "Official backend library" has no verification policy for OCI backend "cpu-llama-cpp" (set verification: in the gallery YAML or disable --require-backend-integrity) [36mmodel[0m="gemma-4-e4b-it-artemis-q4-0" 
+local-ai-1  | [90mDec 13 12:29:44[0m [31mERROR[0m error installing models [36merror[0m=backend "cpu-llama-cpp": strict integrity: gallery "Official backend library" has no verification policy for OCI backend "cpu-llama-cpp" (set verification: in the gallery YAML or disable --require-backend-integrity)
+local-ai-1  | backend "cpu-llama-cpp": strict integrity: gallery "Official backend library" has no verification policy for OCI backend "cpu-llama-cpp" (set verification: in the gallery YAML or disable --require-backend-integrity) 
+local-ai-1  | [90mDec 13 12:29:44[0m [34mINFO [0m Preloading models [36mpath[0m="//models" 
+local-ai-1  | 
+local-ai-1  | [38;5;252;1m[0m[38;5;252;1m[0m  [38;5;252;1mModel name[0m[38;5;252m: [0m[38;5;252;3mgranite-embedding-107m-multilingual[0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m
+local-ai-1  | 
+local-ai-1  | 
+local-ai-1  | 
+local-ai-1  | [38;5;252;1m[0m[38;5;252;1m[0m  [38;5;252;1mModel name[0m[38;5;252m: [0m[38;5;252;3mgemma-4-e4b-it-artemis-q4-0[0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m[38;5;252m [0m
+local-ai-1  | 
+local-ai-1  | 
+local-ai-1  | [90mDec 13 12:29:44[0m [34mINFO [0m [WatchDog] starting watchdog
+local-ai-1  | [90mDec 13 12:29:44[0m [34mINFO [0m core/startup process completed!
+local-ai-1  | [90mDec 13 12:29:44[0m [34mINFO [0m LocalAI is started and running [36maddress[0m=":8080" 
+local-ai-1  | [90mDec 13 12:29:45[0m [34mINFO [0m prompt cache transfer speed measured [36mroot[0m="/data/prompt-cache" [36mmbps[0m=450.8605451694298 
+local-ai-1  | [90mDec 13 12:29:51[0m [34mINFO [0m BackendLoader starting [36mmodelID[0m="granite-embedding-107m-multilingual" [36mbackend[0m="llama-cpp" [36mmodel[0m="granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:29:51[0m [34mINFO [0m effective runtime tuning (override in the model YAML; LOCALAI_DISABLE_HARDWARE_DEFAULTS=true disables hardware auto-tuning) [36mmodelID[0m="granite-embedding-107m-multilingual" [36mcontext[0m=512 [36mn_batch[0m=512 [36mn_gpu_layers[0m=99999999 [36mparallel[0m="1" [36mflash_attention[0m="auto" [36mf16[0m=true 
+local-ai-1  | [90mDec 13 12:29:51[0m [31mERROR[0m Backend not found [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:29:51[0m [31mERROR[0m Failed to load model [36mmodelID[0m="granite-embedding-107m-multilingual" [36merror[0m=failed to load model with internal loader: backend not found: llama-cpp [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:29:51[0m [34mINFO [0m HTTP request [36mmethod[0m="POST" [36mpath[0m="/v1/embeddings" [36mstatus[0m=500 
+local-ai-1  | [90mDec 13 12:29:53[0m [34mINFO [0m BackendLoader starting [36mmodelID[0m="granite-embedding-107m-multilingual" [36mbackend[0m="llama-cpp" [36mmodel[0m="granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:29:53[0m [34mINFO [0m effective runtime tuning (override in the model YAML; LOCALAI_DISABLE_HARDWARE_DEFAULTS=true disables hardware auto-tuning) [36mmodelID[0m="granite-embedding-107m-multilingual" [36mcontext[0m=512 [36mn_batch[0m=512 [36mn_gpu_layers[0m=99999999 [36mparallel[0m="1" [36mflash_attention[0m="auto" [36mf16[0m=true 
+local-ai-1  | [90mDec 13 12:29:53[0m [31mERROR[0m Failed to load model [36mmodelID[0m="granite-embedding-107m-multilingual" [36merror[0m=model "granite-embedding-107m-multilingual" load is in cooldown after a recent failure; retry after 8s [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:29:53[0m [34mINFO [0m HTTP request [36mmethod[0m="POST" [36mpath[0m="/v1/embeddings" [36mstatus[0m=500 
+local-ai-1  | [90mDec 13 12:29:55[0m [34mINFO [0m BackendLoader starting [36mmodelID[0m="granite-embedding-107m-multilingual" [36mbackend[0m="llama-cpp" [36mmodel[0m="granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:29:55[0m [34mINFO [0m effective runtime tuning (override in the model YAML; LOCALAI_DISABLE_HARDWARE_DEFAULTS=true disables hardware auto-tuning) [36mmodelID[0m="granite-embedding-107m-multilingual" [36mcontext[0m=512 [36mn_batch[0m=512 [36mn_gpu_layers[0m=99999999 [36mparallel[0m="1" [36mflash_attention[0m="auto" [36mf16[0m=true 
+local-ai-1  | [90mDec 13 12:29:55[0m [31mERROR[0m Failed to load model [36mmodelID[0m="granite-embedding-107m-multilingual" [36merror[0m=model "granite-embedding-107m-multilingual" load is in cooldown after a recent failure; retry after 6s [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:29:55[0m [34mINFO [0m HTTP request [36mmethod[0m="POST" [36mpath[0m="/v1/embeddings" [36mstatus[0m=500 
+local-ai-1  | [90mDec 13 12:30:00[0m [34mINFO [0m BackendLoader starting [36mmodelID[0m="granite-embedding-107m-multilingual" [36mbackend[0m="llama-cpp" [36mmodel[0m="granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:30:00[0m [34mINFO [0m effective runtime tuning (override in the model YAML; LOCALAI_DISABLE_HARDWARE_DEFAULTS=true disables hardware auto-tuning) [36mmodelID[0m="granite-embedding-107m-multilingual" [36mcontext[0m=512 [36mn_batch[0m=512 [36mn_gpu_layers[0m=99999999 [36mparallel[0m="1" [36mflash_attention[0m="auto" [36mf16[0m=true 
+local-ai-1  | [90mDec 13 12:30:00[0m [31mERROR[0m Failed to load model [36mmodelID[0m="granite-embedding-107m-multilingual" [36merror[0m=model "granite-embedding-107m-multilingual" load is in cooldown after a recent failure; retry after 2s [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:30:00[0m [34mINFO [0m HTTP request [36mmethod[0m="POST" [36mpath[0m="/v1/embeddings" [36mstatus[0m=500 
+local-ai-1  | [90mDec 13 12:30:10[0m [34mINFO [0m BackendLoader starting [36mmodelID[0m="granite-embedding-107m-multilingual" [36mbackend[0m="llama-cpp" [36mmodel[0m="granite-embedding-107m-multilingual-f16.gguf" 
+local-ai-1  | [90mDec 13 12:30:10[0m [34mINFO [0m effective runtime tuning (override in the model YAML; LOCALAI_DISABLE_HARDWARE_DEFAULTS=true disables hardware auto-tuning) [36mmodelID[0m="granite-embedding-107m-multilingual" [36mcontext[0m=512 [36mn_batch[0m=512 [36mn_gpu_layers[0m=99999999 [36mparallel[0m="1" [36mflash_attention[0m="auto" [36mf16[0m=true 
+local-ai-1  | [90mDec 13 12:30:10[0m [31mERROR[0m Backend not found [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:30:10[0m [31mERROR[0m Failed to load model [36mmodelID[0m="granite-embedding-107m-multilingual" [36merror[0m=failed to load model with internal loader: backend not found: llama-cpp [36mbackend[0m="llama-cpp" 
+local-ai-1  | [90mDec 13 12:30:10[0m [34mINFO [0m HTTP request [36mmethod[0m="POST" [36mpath[0m="/v1/embeddings" [36mstatus[0m=500 
+local-ai-1  | [90mDec 13 12:31:55[0m [34mINFO [0m gallery caches warmed [36mestimates[0m=300 [36mvariants[0m=81 [36mof[0m=300 [36mtook[0m=2m11s 

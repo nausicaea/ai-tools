@@ -1,6 +1,60 @@
+x-caddy-image: &caddy-image docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+
 services:
+  # Makes a random API key for the local LocalAI one time.
+  # The key stays in the llm-keys volume. Delete the volume to rotate it.
+  llm-key:
+    profiles: [local]
+    image: *caddy-image
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        [ -s /keys/local-ai ] && exit 0
+        umask 077
+        head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /keys/local-ai
+        echo "Generated a new LocalAI API key."
+    volumes:
+      - llm-keys:/keys
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Local model server. Enable it with COMPOSE_PROFILES=local.
+  # For a remote server, leave the profile off and set LLM_UPSTREAM.
   local-ai:
+    profiles: [local]
     image: ${LOCALAI_IMAGE:-docker.io/localai/localai:v5.2.0@sha256:a1d7e168f81f4da1ebaf065933c862b0a4377a16cfa5c3e8642c46cafea28a2c}
+    # Read the generated key as root, then start the normal entrypoint.
+    # The image entrypoint drops to an unprivileged user and keeps the variable.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        LOCALAI_API_KEY="$$(cat /keys/local-ai)"
+        export LOCALAI_API_KEY
+        exec /entrypoint.sh "$$@"
+      - local-ai
+    depends_on:
+      llm-key:
+        condition: service_completed_successfully
+    volumes:
+      - llm-keys:/keys:ro
+      # The image declares these as VOLUME. Named volumes keep models,
+      # backends and settings across `docker compose down`.
+      - local-ai-models:/models
+      - local-ai-backends:/backends
+      - local-ai-configuration:/configuration
+      - local-ai-data:/data
+    # Keep the image health check, but probe every 5 s while it starts,
+    # so that dependent services do not wait a full minute.
+    # Compose needs start_period when start_interval is set.
+    # 60m is the image default: a first start can download large models.
+    healthcheck:
+      start_period: 60m
+      start_interval: 5s
     ports:
       - 127.0.0.1:8081:8080/tcp
     environment:
@@ -13,30 +67,69 @@ services:
       LOCALAI_WATCHDOG_IDLE_TIMEOUT: 15m
       LOCALAI_F16: true
       LOCALAI_PROMPT_CACHE_DISK: true
+      # Install these gallery models at start, before LocalAI answers health
+      # checks. docs-mcp then finds the embedding model when it starts.
+      LOCALAI_MODELS: ${EMBEDDING_MODEL:?set EMBEDDING_MODEL in .env},${PI_LOCALAI_MODEL:?set PI_LOCALAI_MODEL in .env}
+    networks: [egress]
 
-  docs-mcp-server:
-    image: ghcr.io/arabold/docs-mcp-server:3.2.1@sha256:f7423b05d1ce2cced618b1cd3d8734aff88f675d6a05ba198d4667970afd5757
-    # Read the API key from the secret file, then start the normal entrypoint.
+  # The only service that knows the LLM API key and the upstream address.
+  # Pi and docs-mcp always use http://llm-gw:8080/v1.
+  llm-gw:
+    image: *caddy-image
     entrypoint:
       - /bin/sh
       - -c
       - |
-        OPENAI_API_KEY="$$(cat /run/secrets/openai_api_key)"
-        export OPENAI_API_KEY
-        exec node --enable-source-maps dist/index.js "$$@"
-      - docs-mcp-server
+        LLM_API_KEY="$$(cat "$$LLM_API_KEY_FILE")"
+        export LLM_API_KEY
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    environment:
+      # Local:  http://local-ai:8080 (default)
+      # Remote: https://<host>:<port> through WireGuard, Tailscale or TLS.
+      LLM_UPSTREAM: ${LLM_UPSTREAM:-http://local-ai:8080}
+      # Local: the generated key. Remote: /run/llm-secrets/openai_api_key.
+      LLM_API_KEY_FILE: ${LLM_API_KEY_FILE:-/keys/local-ai}
+    configs:
+      - source: llm_gw
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - llm-keys:/keys:ro
+      # A bind mount, not a compose secret: local mode needs no key file.
+      - ./secrets:/run/llm-secrets:ro
+    depends_on:
+      # Wait until LocalAI answers, so docs-mcp does not fail at start.
+      local-ai:
+        condition: service_healthy
+        required: false
+    networks: [sandbox, egress]
+    read_only: true
+    tmpfs: [/tmp, /data, /config]
+    cap_drop: [ALL]
+    # The caddy binary has a file capability. Without it, exec fails.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+  docs-mcp-server:
+    image: ghcr.io/arabold/docs-mcp-server:3.2.1@sha256:f7423b05d1ce2cced618b1cd3d8734aff88f675d6a05ba198d4667970afd5757
     command:
       - --protocol=http
-      - --embedding-model=${EMBEDDING_MODEL:-granite-embedding-107m-multilingual}
+      - --embedding-model=${EMBEDDING_MODEL:?set EMBEDDING_MODEL in .env}
     environment:
-      OPENAI_API_BASE: http://local-ai:8080/v1
-    secrets:
-      - openai_api_key
+      OPENAI_API_BASE: http://llm-gw:8080/v1
+      # The gateway adds the real key. The client only needs a value.
+      OPENAI_API_KEY: via-gateway
+      # Removes scrape/remove/job tools from MCP. fetch_url stays available.
+      # Set to false while you add documentation.
+      DOCS_MCP_READ_ONLY: ${DOCS_MCP_READ_ONLY:-true}
+    depends_on:
+      - llm-gw
     ports:
       - 127.0.0.1:6280:6280/tcp
     volumes:
       - docs-mcp-data:/data
       - docs-mcp-config:/config
+    # egress: scraping documentation needs the internet.
+    networks: [sandbox, egress]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -51,7 +144,7 @@ services:
       - --provider
       - local-ai
       - --model
-      - ${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}
+      - ${PI_LOCALAI_MODEL:?set PI_LOCALAI_MODEL in .env}
     stdin_open: true
     tty: true
     working_dir: /workspace
@@ -63,37 +156,48 @@ services:
         target: /home/node/.pi/agent/models.json
       - source: pi_mcp
         target: /home/node/.pi/agent/mcp.json
-    secrets:
-      - openai_api_key
     depends_on:
+      - llm-gw
       - docs-mcp-server
     volumes:
       - type: bind
         source: "${WORKSPACE:-${PWD}}"
         target: "/workspace"
       - pi-agent-home:/home/node/.pi/agent
-    # read_only: false
+    # No secrets and no internet: Pi reaches only llm-gw and docs-mcp-server.
+    networks: [sandbox]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # read_only: true
     # tmpfs: [/tmp]
-    # cap_drop: [ALL]
-    # security_opt: ["no-new-privileges:true"]
+
+networks:
+  # No gateway: containers on this network only cannot reach the internet.
+  sandbox:
+    internal: true
+  egress: {}
 
 configs:
-  # LocalAI as an OpenAI-compatible provider. The API key is read from the
-  # secret file at request time, so it never sits in the environment.
+  # A file, not inline content: Compose cannot copy inline content
+  # into a read_only container, but it can bind-mount a file.
+  llm_gw:
+    file: ./llm-gw.Caddyfile
+
+  # LocalAI as an OpenAI-compatible provider through the gateway.
+  # The gateway adds the real key, so the key never enters the Pi container.
   pi_models:
     content: |
       {
         "$$schema": "https://pi.dev/schemas/models.schema.json",
         "providers": {
-          "localai": {
+          "local-ai": {
             "name": "LocalAI",
-            "baseUrl": "http://local-ai:8080/v1",
+            "baseUrl": "http://llm-gw:8080/v1",
             "api": "openai-completions",
-            "apiKey": "!cat /run/secrets/openai_api_key",
-            "authHeader": true,
+            "apiKey": "via-gateway",
             "models": [
               {
-                "id": "${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}",
+                "id": "${PI_LOCALAI_MODEL:?set PI_LOCALAI_MODEL in .env}",
                 "contextWindow": ${PI_LOCALAI_CONTEXT_WINDOW:-128000},
                 "maxTokens": ${PI_LOCALAI_MAX_TOKENS:-8192},
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
@@ -102,7 +206,7 @@ configs:
           }
         }
       }
-  # docs-mcp over streamable HTTP on the compose network. Its few tools are
+  # docs-mcp over streamable HTTP on the sandbox network. Its few tools are
   # declared directly, which small local models handle better than codemode.
   pi_mcp:
     content: |
@@ -117,12 +221,12 @@ configs:
         }
       }
 
-secrets:
-  openai_api_key:
-    file: ./secrets/openai_api_key
-
 volumes:
+  llm-keys:
+  local-ai-models:
+  local-ai-backends:
+  local-ai-configuration:
+  local-ai-data:
   docs-mcp-data:
   docs-mcp-config:
-  pi-workspace:
   pi-agent-home:

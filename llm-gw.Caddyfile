@@ -1,0 +1,13 @@
+# Caddy reads {$VAR} from the container environment when it starts.
+# compose.yml sets LLM_UPSTREAM and LLM_API_KEY.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	reverse_proxy {$LLM_UPSTREAM} {
+		header_up Authorization "Bearer {$LLM_API_KEY}"
+		header_up Host {upstream_hostport}
+	}
+}
