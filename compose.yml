@@ -61,6 +61,17 @@ services:
       LOCALAI_AUTH: true
       LOCALAI_SUBTLE_KEY_COMPARISON: true
       LOCALAI_REQUIRE_BACKEND_INTEGRITY: true
+      # Workaround for LocalAI v5.2.0: when a model install pulls a backend
+      # from the official backend library, the library's signature policy is
+      # not passed on, so strict integrity rejects the backend. This repeats
+      # that policy (core/services/addons/catalog/official.go) for the same
+      # URL. LocalAI master has a fix. Remove this after the next release.
+      LOCALAI_BACKEND_GALLERIES: >-
+        [{"name": "Official backend library",
+        "url": "https://raw.githubusercontent.com/mudler/LocalAI/master/gallery/backends/index.yaml",
+        "library": true,
+        "verification": {"issuer": "https://token.actions.githubusercontent.com",
+        "identity_regex": "^https://github\\.com/mudler/LocalAI/\\.github/workflows/backend_merge\\.yml@refs/(heads/master|tags/.+)$$"}}]
       LOCALAI_TORRENT_MODE: webseed
       LOCALAI_LOG_LEVEL: info
       LOCALAI_WATCHDOG_IDLE: true
