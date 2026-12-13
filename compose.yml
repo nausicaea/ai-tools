@@ -1,4 +1,19 @@
 services:
+  local-ai:
+    image: ${LOCALAI_IMAGE:-docker.io/localai/localai:v5.2.0@sha256:a1d7e168f81f4da1ebaf065933c862b0a4377a16cfa5c3e8642c46cafea28a2c}
+    ports:
+      - 127.0.0.1:8081:8080/tcp
+    environment:
+      LOCALAI_AUTH: true
+      LOCALAI_SUBTLE_KEY_COMPARISON: true
+      LOCALAI_REQUIRE_BACKEND_INTEGRITY: true
+      LOCALAI_TORRENT_MODE: webseed
+      LOCALAI_LOG_LEVEL: info
+      LOCALAI_WATCHDOG_IDLE: true
+      LOCALAI_WATCHDOG_IDLE_TIMEOUT: 15m
+      LOCALAI_F16: true
+      LOCALAI_PROMPT_CACHE_DISK: true
+
   docs-mcp-server:
     image: ghcr.io/arabold/docs-mcp-server:3.2.1@sha256:f7423b05d1ce2cced618b1cd3d8734aff88f675d6a05ba198d4667970afd5757
     # Read the API key from the secret file, then start the normal entrypoint.
@@ -12,46 +27,29 @@ services:
       - docs-mcp-server
     command:
       - --protocol=http
-      - --embedding-model=qwen3-embedding-0.6b
+      - --embedding-model=${EMBEDDING_MODEL:-granite-embedding-107m-multilingual}
     environment:
-      OPENAI_API_BASE: http://host.docker.internal:8080/v1
+      OPENAI_API_BASE: http://local-ai:8080/v1
     secrets:
       - openai_api_key
-    extra_hosts:
-      - host.docker.internal:host-gateway
     ports:
-      - 6280:6280
+      - 127.0.0.1:6280:6280/tcp
     volumes:
       - docs-mcp-data:/data
       - docs-mcp-config:/config
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
-  # Interactive Pi coding agent, backed by the host's LocalAI server and the
-  # docs-mcp server above. Start a session with:
-  #
-  #   docker compose run --rm pi
-  #
-  # Extra arguments go to `pi` (e.g. `docker compose run --rm pi --continue`).
-  # The profile keeps `docker compose up` from starting it detached.
   pi:
     profiles: [pi]
     build:
-      dockerfile_inline: |
-        FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
-        RUN apt-get update \
-          && apt-get install -y --no-install-recommends bash ca-certificates git ripgrep fd-find \
-          && rm -rf /var/lib/apt/lists/*
-        RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.9.0
-        # Pre-create mount points owned by `node`, so the named volumes
-        # inherit that ownership when Docker first populates them.
-        RUN mkdir -p /workspace /home/node/.pi/agent \
-          && chown -R node:node /workspace /home/node/.pi
-        USER node
-        WORKDIR /workspace
-        ENTRYPOINT ["pi"]
-    image: ai-tools/pi:1.9.0
+      dockerfile: pi.Dockerfile
+    image: ai-tools/pi:local
     command:
       - --provider
-      - localai
+      - local-ai
       - --model
       - ${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}
     stdin_open: true
@@ -67,14 +65,17 @@ services:
         target: /home/node/.pi/agent/mcp.json
     secrets:
       - openai_api_key
-    extra_hosts:
-      - host.docker.internal:host-gateway
     depends_on:
       - docs-mcp-server
     volumes:
-      - pi-workspace:/workspace
-      # Settings, credentials, sessions and trust decisions.
+      - type: bind
+        source: "${WORKSPACE:-${PWD}}"
+        target: "/workspace"
       - pi-agent-home:/home/node/.pi/agent
+    # read_only: false
+    # tmpfs: [/tmp]
+    # cap_drop: [ALL]
+    # security_opt: ["no-new-privileges:true"]
 
 configs:
   # LocalAI as an OpenAI-compatible provider. The API key is read from the
@@ -86,14 +87,14 @@ configs:
         "providers": {
           "localai": {
             "name": "LocalAI",
-            "baseUrl": "http://host.docker.internal:8080/v1",
+            "baseUrl": "http://local-ai:8080/v1",
             "api": "openai-completions",
             "apiKey": "!cat /run/secrets/openai_api_key",
             "authHeader": true,
             "models": [
               {
                 "id": "${PI_LOCALAI_MODEL:-gemma-4-e4b-it-artemis-q4-0}",
-                "contextWindow": ${PI_LOCALAI_CONTEXT_WINDOW:-32768},
+                "contextWindow": ${PI_LOCALAI_CONTEXT_WINDOW:-128000},
                 "maxTokens": ${PI_LOCALAI_MAX_TOKENS:-8192},
                 "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
               }
