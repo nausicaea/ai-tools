@@ -121,7 +121,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   docs-mcp-server:
-    image: ghcr.io/arabold/docs-mcp-server:3.2.1@sha256:f7423b05d1ce2cced618b1cd3d8734aff88f675d6a05ba198d4667970afd5757
+    image: ghcr.io/arabold/docs-mcp-server:v3.6.1@sha256:22164e4cb4f0850c9b93449aff8bb4b27283003416c65ded362ce9a624ee569b
     command:
       - --protocol=http
       - --embedding-model=${EMBEDDING_MODEL:?set EMBEDDING_MODEL in .env}
