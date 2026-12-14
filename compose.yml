@@ -192,14 +192,15 @@ services:
   # as Pi sees them. `npx rea-agents setup` only writes MCP client
   # configuration on a desktop, so it is not used here: the image starts
   # `rea mcp --http` directly, and pi_mcp below connects Pi to it.
-  # The image has no Ghidra, JDK, Hopper or IDA, so native decompilation
-  # is not available. JavaScript, Electron, web bundle and archive analysis work.
+  # REA_TARGET=rea-ghidra adds Ghidra and a JDK for native decompilation
+  # (about 1 GB more). On arm64 the build compiles Ghidra's native decompiler.
   # Its HTTP transport has no authentication, so it publishes no port.
   rea-mcp:
     profiles: [rea]
     build:
       dockerfile: rea.Dockerfile
-    image: ai-tools/rea-mcp:local
+      target: ${REA_TARGET:-rea}
+    image: ai-tools/rea-mcp:${REA_TARGET:-rea}
     command:
       - mcp
       - --http
@@ -225,7 +226,8 @@ services:
     # No egress: analysed files can be hostile, and REA works offline.
     networks: [sandbox]
     read_only: true
-    # REA keeps its cache and evidence in the home directory.
+    # REA keeps its cache and evidence in the home directory, and Ghidra
+    # its projects in /tmp. Both are in memory and go away at a restart.
     tmpfs: [/tmp, /home/node]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

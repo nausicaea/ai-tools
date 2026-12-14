@@ -142,9 +142,9 @@ jobs:
       - name: MCP smoke test from the sandbox network
         run: >-
           docker run --rm --network ci_sandbox
-          --volume "$PWD/.github/scripts/mcp-smoke.mjs:/mcp-smoke.mjs:ro"
+          --volume "$PWD/.github/scripts:/scripts:ro"
           --entrypoint node ai-tools/shodan-mcp:local
-          /mcp-smoke.mjs http://shodan-mcp:3000/mcp
+          /scripts/mcp-smoke.mjs http://shodan-mcp:3000/mcp
       - name: Logs
         if: failure()
         run: docker compose logs shodan-mcp
@@ -153,17 +153,36 @@ jobs:
         run: docker compose down --volumes
 
   rea:
-    name: Build and smoke test REA MCP
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    name: Build and smoke test REA MCP (${{ matrix.target }}, ${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: rea
+            runner: ubuntu-24.04
+          - target: rea-ghidra
+            runner: ubuntu-24.04
+          # The Ghidra release has no Linux arm64 natives: the build compiles them.
+          - target: rea-ghidra
+            runner: ubuntu-24.04-arm
     env:
       COMPOSE_PROFILES: rea
+      REA_TARGET: ${{ matrix.target }}
+      REA_MCP_TOOL_FAMILIES: session,artifact,electron,direct,enhanced
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: cp env.example .env
       - run: docker compose build rea-mcp
+      # A small binary with symbols in the workspace, for the Ghidra test.
+      - name: Sample binary
+        if: matrix.target == 'rea-ghidra'
+        run: |
+          printf 'int add_numbers(int a, int b) { return a + b; }\nint main(int c, char **v) { return add_numbers(c, 2); }\n' > sample.c
+          gcc -O0 -o sample sample.c
       - run: docker compose up --detach --wait --wait-timeout 120 rea-mcp
       - name: Server runs without privileges
         run: |
@@ -177,9 +196,16 @@ jobs:
       - name: MCP smoke test from the sandbox network
         run: >-
           docker run --rm --network ci_sandbox
-          --volume "$PWD/.github/scripts/mcp-smoke.mjs:/mcp-smoke.mjs:ro"
-          --entrypoint node ai-tools/rea-mcp:local
-          /mcp-smoke.mjs http://rea-mcp:3000/mcp --allow-writable
+          --volume "$PWD/.github/scripts:/scripts:ro"
+          --entrypoint node "ai-tools/rea-mcp:$REA_TARGET"
+          /scripts/mcp-smoke.mjs http://rea-mcp:3000/mcp --allow-writable
+      - name: Ghidra decompiles the sample
+        if: matrix.target == 'rea-ghidra'
+        run: >-
+          docker run --rm --network ci_sandbox
+          --volume "$PWD/.github/scripts:/scripts:ro"
+          --entrypoint node "ai-tools/rea-mcp:$REA_TARGET"
+          /scripts/rea-decompile-smoke.mjs http://rea-mcp:3000/mcp /workspace/sample add_numbers
       - name: Logs
         if: failure()
         run: docker compose logs rea-mcp

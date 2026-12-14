@@ -12,12 +12,12 @@
   customManagers: [
     {
       // Tool versions in Dockerfile ARGs, annotated on the line above:
-      //   # renovate: datasource=npm depName=package [versioning=...]
+      //   # renovate: datasource=npm depName=package [versioning=...] [extractVersion=...]
       //   ARG SOMETHING_VERSION=1.2.3
       customType: "regex",
       managerFilePatterns: ["/(^|/|\\.)Dockerfile$/"],
       matchStrings: [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\s+ARG \\w+=(?<currentValue>\\S+)",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?\\s+ARG \\w+=(?<currentValue>\\S+)",
       ],
     },
     {
@@ -69,6 +69,14 @@
       matchPackageNames: ["rea-agents"],
       prBodyNotes: [
         "REA analyses untrusted files. Read the release notes before you merge: check new tool families (REA_MCP_TOOL_FAMILIES) and changes to `rea mcp --http`. Merge only if the CI smoke test is green.",
+      ],
+    },
+    {
+      // The Ghidra release file name has a build date, and the download has a checksum.
+      matchDatasources: ["github-releases"],
+      matchPackageNames: ["NationalSecurityAgency/ghidra"],
+      prBodyNotes: [
+        "Renovate updates only GHIDRA_VERSION in rea.Dockerfile. Also update GHIDRA_DATE (from the release file name) and GHIDRA_SHA256 (from the release page) in this PR, or the build fails. Check that application.java.min still agrees with the JDK image. Merge only if the arm64 CI job is green.",
       ],
     },
     {
