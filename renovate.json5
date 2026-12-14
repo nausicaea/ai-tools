@@ -64,6 +64,14 @@
       ],
     },
     {
+      // REA reads hostile files. A new version can add tool families or change the HTTP transport.
+      matchDatasources: ["npm"],
+      matchPackageNames: ["rea-agents"],
+      prBodyNotes: [
+        "REA analyses untrusted files. Read the release notes before you merge: check new tool families (REA_MCP_TOOL_FAMILIES) and changes to `rea mcp --http`. Merge only if the CI smoke test is green.",
+      ],
+    },
+    {
       // compose.yml has a workaround for a bug in LocalAI v5.2.0 (LOCALAI_BACKEND_GALLERIES).
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/localai/localai"],
