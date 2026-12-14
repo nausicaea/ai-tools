@@ -1,3 +1,4 @@
+# renovate: image
 x-caddy-image: &caddy-image docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
 services:
@@ -153,6 +154,7 @@ services:
   shodan-mcp:
     profiles: [shodan]
     build:
+      # renovate: datasource=git-refs depName=mcp-shodan packageName=https://github.com/w0h1v/mcp-shodan branch=main
       context: https://github.com/w0h1v/mcp-shodan.git#8eb60c6597e912a176e69e84244edb01da2c57af
     image: ai-tools/shodan-mcp:local
     # The server reads the key only from SHODAN_API_KEY.

@@ -1,0 +1,75 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  // best-practices = recommended defaults + Docker image digest pinning + GitHub Actions SHA pinning
+  // + config migration PRs. Everything below only adds what the presets can't know about.
+  extends: ["config:best-practices", "schedule:weekly"],
+
+  labels: ["dependencies"],
+  dependencyDashboard: {enabled: true},
+  prConcurrentLimit: 5,
+
+  customManagers: [
+    {
+      // Tool versions in Dockerfile ARGs, annotated on the line above:
+      //   # renovate: datasource=npm depName=package [versioning=...]
+      //   ARG SOMETHING_VERSION=1.2.3
+      customType: "regex",
+      managerFilePatterns: ["/(^|/|\\.)Dockerfile$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\s+ARG \\w+=(?<currentValue>\\S+)",
+      ],
+    },
+    {
+      // Tool versions in workflow values, annotated on the line above (the "name@" prefix is optional):
+      //   # renovate: datasource=go depName=github.com/owner/tool
+      //   TOOL_VERSION: v1.2.3
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: (?:[\\w-]+@)?(?<currentValue>\\S+)",
+      ],
+    },
+    {
+      // Images in compose.yml YAML anchors, which the docker-compose manager does not read:
+      //   # renovate: image
+      //   x-something: &anchor registry/name:tag@sha256:<digest>
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)compose\\.ya?ml$/"],
+      datasourceTemplate: "docker",
+      matchStrings: [
+        "# renovate: image\\s+[\\w-]+: &\\S+ (?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+    },
+    {
+      // Git commit pins of a build context, which follow the head of a branch:
+      //   # renovate: datasource=git-refs depName=x packageName=<git url> branch=<branch>
+      //   context: <git url>#<40 hex chars>
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)compose\\.ya?ml$/"],
+      datasourceTemplate: "git-refs",
+      matchStrings: [
+        "# renovate: datasource=git-refs depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) branch=(?<currentValue>\\S+)\\s+context: \\S+#(?<currentDigest>[a-f0-9]{40})",
+      ],
+    },
+  ],
+
+  packageRules: [
+    {
+      // The Shodan MCP server is built from source at an audited commit, and it holds the Shodan API key.
+      matchDatasources: ["git-refs"],
+      matchDepNames: ["mcp-shodan"],
+      prBodyNotes: [
+        "The Shodan MCP server is built from source at an audited commit, and it holds the Shodan API key. Read the upstream changes (code, package-lock.json, Dockerfile) before you merge. Merge only if the CI smoke test is green.",
+      ],
+    },
+    {
+      // compose.yml has a workaround for a bug in LocalAI v5.2.0 (LOCALAI_BACKEND_GALLERIES).
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/localai/localai"],
+      prBodyNotes: [
+        "compose.yml has a workaround for a LocalAI v5.2.0 bug: LOCALAI_BACKEND_GALLERIES. If this release has the fix, remove the workaround in this PR.",
+      ],
+    },
+  ],
+}
