@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A fixed project name gives fixed network names, such as ci_sandbox.
+  COMPOSE_PROJECT_NAME: ci
+
+jobs:
+  lint:
+    name: Lint workflows and Dockerfile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # go run checks the module against the Go checksum database.
+      - name: actionlint
+        env:
+          # renovate: datasource=go depName=github.com/rhysd/actionlint
+          ACTIONLINT_VERSION: v1.7.12
+        run: go run "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}" -color
+      - name: hadolint
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: pi.Dockerfile
+          config: .hadolint.yaml
+
+  compose:
+    name: Compose config (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: local
+            profiles: local
+          - name: remote
+            profiles: ""
+          # Compose renders the Pi MCP configuration only with the pi profile.
+          - name: pi
+            profiles: local,pi
+            shodan_enabled: "false"
+          - name: pi and shodan
+            profiles: local,pi,shodan
+            pi_shodan_mcp: "true"
+            shodan_enabled: "true"
+    env:
+      COMPOSE_PROFILES: ${{ matrix.profiles }}
+      PI_SHODAN_MCP: ${{ matrix.pi_shodan_mcp }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Values in the environment win over .env, so the matrix applies.
+      - run: cp env.example .env
+      - run: docker compose config --quiet
+      - name: Pi MCP configuration
+        if: matrix.shodan_enabled != ''
+        env:
+          SHODAN_ENABLED: ${{ matrix.shodan_enabled }}
+        run: |
+          docker compose config --format json \
+            | jq -e --argjson enabled "$SHODAN_ENABLED" \
+              '.configs.pi_mcp.content | fromjson | .mcpServers
+               | has("docs") and .shodan.enabled == $enabled'
+
+  caddy:
+    name: Gateway Caddyfile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp env.example .env
+      # The llm-gw service, so that the check uses its image and environment.
+      - name: caddy validate
+        run: >-
+          docker compose run --rm --no-deps --entrypoint caddy llm-gw
+          validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: caddy fmt
+        run: >-
+          docker compose run --rm --no-deps --entrypoint caddy llm-gw
+          fmt --diff /etc/caddy/Caddyfile
+
+  build:
+    name: Build images and smoke test Shodan MCP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROFILES: pi,shodan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp env.example .env
+      - run: docker compose build pi shodan-mcp
+      # A dummy key: the smoke test calls no Shodan API.
+      # Another owner and mode 0600 test that the entrypoint can read it.
+      - name: Start shodan-mcp
+        run: |
+          mkdir -p secrets
+          printf 'ci-dummy-key' > secrets/shodan_api_key
+          chmod 600 secrets/shodan_api_key
+          sudo chown 4242:4242 secrets/shodan_api_key
+          docker compose up --detach --wait --wait-timeout 120 shodan-mcp
+      - name: Server runs without privileges
+        run: |
+          status="$(docker compose exec -T shodan-mcp cat /proc/1/status)"
+          echo "$status" | grep -E '^(Uid|CapEff|NoNewPrivs):'
+          echo "$status" | grep -Eq '^Uid:\s+1000\s'
+          echo "$status" | grep -Eq '^CapEff:\s+0+$'
+          echo "$status" | grep -Eq '^NoNewPrivs:\s+1$'
+      # Pi reaches the server from the sandbox network only.
+      - name: MCP smoke test from the sandbox network
+        run: >-
+          docker run --rm --network ci_sandbox
+          --volume "$PWD/.github/scripts/mcp-smoke.mjs:/mcp-smoke.mjs:ro"
+          --entrypoint node ai-tools/shodan-mcp:local
+          /mcp-smoke.mjs http://shodan-mcp:3000/mcp
+      - name: Logs
+        if: failure()
+        run: docker compose logs shodan-mcp
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes

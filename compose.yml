@@ -1,3 +1,4 @@
+# renovate: image
 x-caddy-image: &caddy-image docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
 services:
@@ -146,6 +147,45 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Shodan MCP server. Enable it with the `shodan` profile and put the
+  # Shodan API key in ./secrets/shodan_api_key.
+  # Built from source: the project publishes no image. Audited at this commit.
+  # Its HTTP transport has no authentication, so it publishes no port.
+  shodan-mcp:
+    profiles: [shodan]
+    build:
+      # renovate: datasource=git-refs depName=mcp-shodan packageName=https://github.com/w0h1v/mcp-shodan branch=main
+      context: https://github.com/w0h1v/mcp-shodan.git#8eb60c6597e912a176e69e84244edb01da2c57af
+    image: ai-tools/shodan-mcp:local
+    # The server reads the key only from SHODAN_API_KEY.
+    # Compose bind-mounts file secrets with the host owner and mode, so read
+    # the key as root, then drop to the image user `node` before node starts.
+    # A change to a non-root user clears all capabilities.
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        SHODAN_API_KEY="$$(cat /run/secrets/shodan_api_key)"
+        export SHODAN_API_KEY
+        exec setpriv --reuid=node --regid=node --init-groups node build/index.js
+    environment:
+      MCP_TRANSPORT: httpStream
+    secrets: [shodan_api_key]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+    # egress: the Shodan API and CVEDB need the internet.
+    networks: [sandbox, egress]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    # Only for the entrypoint: read the key file, then change the user.
+    cap_add: [DAC_READ_SEARCH, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+
   pi:
     profiles: [pi]
     build:
@@ -168,8 +208,13 @@ services:
       - source: pi_mcp
         target: /home/node/.pi/agent/mcp.json
     depends_on:
-      - llm-gw
-      - docs-mcp-server
+      llm-gw:
+        condition: service_started
+      docs-mcp-server:
+        condition: service_started
+      shodan-mcp:
+        condition: service_healthy
+        required: false
     volumes:
       - type: bind
         source: "${WORKSPACE:-${PWD}}"
@@ -217,8 +262,9 @@ configs:
           }
         }
       }
-  # docs-mcp over streamable HTTP on the sandbox network. Its few tools are
-  # declared directly, which small local models handle better than codemode.
+  # MCP servers over streamable HTTP on the sandbox network. Their few tools
+  # are declared directly, which small local models handle better than codemode.
+  # Shodan is off unless PI_SHODAN_MCP=true (with the shodan profile).
   pi_mcp:
     content: |
       {
@@ -228,9 +274,20 @@ configs:
             "url": "http://docs-mcp-server:6280/mcp",
             "description": "Search indexed library and framework documentation",
             "exposure": "direct"
+          },
+          "shodan": {
+            "url": "http://shodan-mcp:3000/mcp",
+            "description": "Look up hosts, DNS, CVEs and search the Shodan internet scan database",
+            "exposure": "direct",
+            "enabled": ${PI_SHODAN_MCP:-false}
           }
         }
       }
+
+secrets:
+  # Used only by the shodan profile.
+  shodan_api_key:
+    file: ./secrets/shodan_api_key
 
 volumes:
   llm-keys:
